@@ -1,6 +1,6 @@
 package com.napper.di
 
-import com.napper.transport.MockTransport
+import com.napper.transport.TcpTransport
 import com.napper.transport.Transport
 import dagger.Binds
 import dagger.Module
@@ -14,5 +14,5 @@ abstract class TransportModule {
 
     @Binds
     @Singleton
-    abstract fun bindTransport(impl: MockTransport): Transport
+    abstract fun bindTransport(impl: TcpTransport): Transport
 }
