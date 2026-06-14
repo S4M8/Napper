@@ -6,11 +6,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.napper.mvi.ConnectionState
+import com.napper.mvi.DPadMode
+import com.napper.mvi.NapperViewModel
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    viewModel: NapperViewModel = hiltViewModel()
+) {
+    val state by viewModel.state.collectAsState()
+
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -24,6 +34,25 @@ fun HomeScreen() {
         Text(
             text = "Do nothing, control everything.",
             style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = when (state.connectionState) {
+                ConnectionState.Idle -> "Disconnected"
+                ConnectionState.Scanning -> "Scanning..."
+                ConnectionState.Pairing -> "Pairing..."
+                ConnectionState.Connecting -> "Connecting..."
+                ConnectionState.Connected -> "Connected to ${state.connectedDevice?.name ?: "device"}"
+                ConnectionState.Reconnecting -> "Reconnecting..."
+                ConnectionState.Disconnected -> "Disconnected"
+                ConnectionState.Error -> "Error: ${state.error?.let { it.javaClass.simpleName } ?: "unknown"}"
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = "Mode: ${state.activeMode.label}",
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
