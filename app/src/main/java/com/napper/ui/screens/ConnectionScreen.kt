@@ -40,6 +40,7 @@ import com.napper.util.NetworkValidation
 
 @Composable
 fun ConnectionScreen(
+    onNavigateToControl: () -> Unit = {},
     viewModel: NapperViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -50,6 +51,20 @@ fun ConnectionScreen(
     var portError by remember { mutableStateOf<String?>(null) }
 
     val isConnected = state.connectionState == ConnectionState.Connected
+
+    LaunchedEffect(state.lastConnectedHost) {
+        val savedHost = state.lastConnectedHost
+        if (savedHost != null && host.isEmpty()) {
+            host = savedHost
+            port = state.lastConnectedPort.toString()
+        }
+    }
+
+    LaunchedEffect(isConnected) {
+        if (isConnected && state.connectedDevice?.address != null) {
+            onNavigateToControl()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -110,6 +125,14 @@ fun ConnectionScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (isConnected) {
+                Button(
+                    onClick = onNavigateToControl,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = StatusGreen,
+                    )
+                ) {
+                    Text("Controls")
+                }
                 OutlinedButton(
                     onClick = {
                         val device = state.connectedDevice

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.napper.transport.Transport
+import com.napper.util.ConnectionStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -15,6 +16,7 @@ import javax.inject.Inject
 @HiltViewModel
 class NapperViewModel @Inject constructor(
     private val transport: Transport,
+    private val connectionStore: ConnectionStore,
 ) : ViewModel() {
 
     companion object {
@@ -27,9 +29,26 @@ class NapperViewModel @Inject constructor(
     private val _effects = Channel<NapperEffect>(Channel.BUFFERED)
     val effects: Flow<NapperEffect> = _effects.receiveAsFlow()
 
+    private var savedHost: String? = null
+    private var savedPort: Int = 5420
+
     init {
         observeTransportState()
         processEffects()
+        autoConnect()
+    }
+
+    private fun autoConnect() {
+        val host = connectionStore.lastHost ?: return
+        val port = connectionStore.lastPort
+        savedHost = host
+        savedPort = port
+        _state.value = _state.value.copy(
+            lastConnectedHost = host,
+            lastConnectedPort = port,
+        )
+        logD("auto-connect to $host:$port")
+        dispatch(NapperIntent.Connection.ManualConnect(host, port))
     }
 
     fun dispatch(intent: NapperIntent) {
@@ -142,16 +161,24 @@ class NapperViewModel @Inject constructor(
                     return
                 }
                 if (parts.size == 2) {
-                    logD("connect: calling transport.connect(${parts[0]}, ${parts[1]})")
+                    val host = parts[0]
+                    val port = parts[1].toIntOrNull() ?: 5420
+                    logD("connect: calling transport.connect($host, $port)")
                     val result = withContext(Dispatchers.IO) {
-                        transport.connect(parts[0], parts[1].toIntOrNull() ?: 5420)
+                        transport.connect(host, port)
                     }
                     logD("connect: result = $result")
                     result.onSuccess {
-                        logD("connect succeeded, setting state to Connected")
+                        logD("connect succeeded, saving connection")
+                        savedHost = host
+                        savedPort = port
+                        connectionStore.lastHost = host
+                        connectionStore.lastPort = port
                         _state.value = _state.value.copy(
                             connectionState = ConnectionState.Connected,
-                            error = null
+                            error = null,
+                            lastConnectedHost = host,
+                            lastConnectedPort = port,
                         )
                     }
                     result.onFailure { error ->
