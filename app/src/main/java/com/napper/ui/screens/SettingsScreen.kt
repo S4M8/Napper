@@ -1,6 +1,7 @@
 package com.napper.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,13 +43,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.napper.mvi.Calibration
+import com.napper.mvi.DPadMode
 import com.napper.mvi.NapperIntent
 import com.napper.mvi.NapperViewModel
 import com.napper.mvi.Settings
+import com.napper.mvi.TapKind
 import com.napper.ui.theme.AccentBlue
 import com.napper.ui.theme.DarkSurface
 import com.napper.ui.theme.DarkSurfaceVariant
 import com.napper.ui.theme.StatusGreen
+import com.napper.ui.theme.StatusRed
 import kotlin.math.roundToInt
 
 @Composable
@@ -98,12 +102,16 @@ fun SettingsScreen(
         ) {
             ConnectionSection(state)
             SectionDivider()
+            ModeSection(state, viewModel)
+            SectionDivider()
             HapticsSection(state, viewModel)
             SectionDivider()
             ScreenSection(state, viewModel)
             SectionDivider()
             ScrollSection(state, viewModel)
             SectionDivider()
+            DisconnectSection(state, viewModel)
+            Spacer(Modifier.height(16.dp))
             AboutSection()
         }
     }
@@ -134,6 +142,75 @@ private fun ConnectionSection(state: com.napper.mvi.NapperState) {
                 )
             }
         }
+    )
+}
+
+@Composable
+private fun ModeSection(state: com.napper.mvi.NapperState, viewModel: NapperViewModel) {
+    val color = when (state.activeMode) {
+        DPadMode.Media -> AccentBlue
+        DPadMode.Presentation -> StatusGreen
+        DPadMode.Desktop -> Color(0xFFFFB74D)
+    }
+
+    SectionHeader("Mode")
+    SettingsRow(
+        label = "Active mode",
+        trailing = {
+            Row(
+                modifier = Modifier.clickable { viewModel.dispatch(NapperIntent.Mode.CycleMode) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(color)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = state.activeMode.label,
+                    color = color,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = "›",
+                    color = Color.White.copy(alpha = 0.3f),
+                    fontSize = 18.sp,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun DisconnectSection(state: com.napper.mvi.NapperState, viewModel: NapperViewModel) {
+    SettingsRow(
+        label = "Disconnect",
+        description = "Close connection to ${state.connectedDevice?.address ?: state.lastConnectedHost ?: "server"}",
+        trailing = {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(StatusRed.copy(alpha = 0.15f))
+                    .clickable {
+                        val device = state.connectedDevice
+                        if (device != null) {
+                            viewModel.dispatch(NapperIntent.Connection.Disconnect(device))
+                        }
+                    }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    text = "Disconnect",
+                    color = StatusRed,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                )
+            }
+        },
     )
 }
 

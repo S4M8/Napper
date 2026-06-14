@@ -149,8 +149,6 @@ private fun PortraitLayout(
             }
 
             SettingsCog(
-                state = state,
-                viewModel = viewModel,
                 onNavigateToSettings = onNavigateToSettings,
                 modifier = Modifier.align(Alignment.TopEnd),
             )
@@ -262,8 +260,6 @@ private fun LandscapeLayout(
             )
 
             SettingsCog(
-                state = state,
-                viewModel = viewModel,
                 onNavigateToSettings = onNavigateToSettings,
                 modifier = Modifier.align(Alignment.TopEnd),
             )
@@ -279,122 +275,16 @@ private fun LandscapeLayout(
 
 @Composable
 private fun SettingsCog(
-    state: NapperState,
-    viewModel: NapperViewModel,
     onNavigateToSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
     Box(modifier = modifier.padding(4.dp)) {
-        IconButton(onClick = { expanded = true }) {
+        IconButton(onClick = onNavigateToSettings) {
             Icon(
                 imageVector = Icons.Default.Settings,
                 contentDescription = "Settings",
                 tint = Color.White.copy(alpha = 0.5f),
                 modifier = Modifier.size(22.dp),
-            )
-        }
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.widthIn(min = 200.dp),
-        ) {
-            val dev = state.connectedDevice
-            val ipLabel = if (dev != null) "${dev.address}:${dev.port}" else
-                state.lastConnectedHost?.let { "$it:${state.lastConnectedPort}" }
-
-            if (ipLabel != null) {
-                DropdownMenuItem(
-                    text = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(StatusGreen)
-                            )
-                            Text(
-                                text = ipLabel,
-                                color = Color.White.copy(alpha = 0.5f),
-                                fontSize = 12.sp,
-                            )
-                        }
-                    },
-                    onClick = {},
-                    enabled = false,
-                )
-            }
-
-            DropdownMenuItem(
-                text = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = "Mode",
-                            color = Color.White.copy(alpha = 0.6f),
-                            fontSize = 14.sp,
-                        )
-                        ModeLabel(mode = state.activeMode)
-                        Text(
-                            text = "›",
-                            color = Color.White.copy(alpha = 0.4f),
-                            fontSize = 18.sp,
-                        )
-                    }
-                },
-                onClick = {
-                    viewModel.dispatch(NapperIntent.Mode.CycleMode)
-                    expanded = false
-                },
-            )
-
-            DropdownMenuItem(
-                text = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = "Settings",
-                            color = Color.White.copy(alpha = 0.8f),
-                            fontSize = 14.sp,
-                        )
-                        Text(
-                            text = "›",
-                            color = Color.White.copy(alpha = 0.4f),
-                            fontSize = 18.sp,
-                        )
-                    }
-                },
-                onClick = {
-                    expanded = false
-                    onNavigateToSettings()
-                },
-            )
-
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = "Disconnect",
-                        color = StatusRed,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 15.sp,
-                    )
-                },
-                onClick = {
-                    val device = state.connectedDevice
-                    if (device != null) {
-                        viewModel.dispatch(NapperIntent.Connection.Disconnect(device))
-                    }
-                    expanded = false
-                },
             )
         }
     }
