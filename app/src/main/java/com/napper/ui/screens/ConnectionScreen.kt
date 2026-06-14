@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,8 +31,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.napper.mvi.ConnectionState
+import com.napper.mvi.NapperError
 import com.napper.mvi.NapperIntent
 import com.napper.mvi.NapperViewModel
+import com.napper.ui.theme.StatusGreen
+import com.napper.ui.theme.StatusRed
 import com.napper.util.NetworkValidation
 
 @Composable
@@ -57,7 +61,7 @@ fun ConnectionScreen(
         Text(
             text = if (isConnected) "Connected" else "Connect to Device",
             style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = if (isConnected) StatusGreen else MaterialTheme.colorScheme.onBackground,
         )
 
         Spacer(Modifier.height(32.dp))
@@ -98,7 +102,7 @@ fun ConnectionScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        ConnectionStatus(state.connectionState, state.connectedDevice?.name)
+        ConnectionStatus(state.connectionState, state.connectedDevice?.name, state.error)
 
         Spacer(Modifier.height(16.dp))
 
@@ -108,10 +112,14 @@ fun ConnectionScreen(
             if (isConnected) {
                 OutlinedButton(
                     onClick = {
-                        state.connectedDevice?.let {
-                            viewModel.dispatch(NapperIntent.Connection.Disconnect(it))
+                        val device = state.connectedDevice
+                        if (device != null) {
+                            viewModel.dispatch(NapperIntent.Connection.Disconnect(device))
                         }
-                    }
+                    },
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = StatusRed,
+                    )
                 ) {
                     Text("Disconnect")
                 }
@@ -141,7 +149,7 @@ fun ConnectionScreen(
 }
 
 @Composable
-private fun ConnectionStatus(connectionState: ConnectionState, deviceName: String?) {
+private fun ConnectionStatus(connectionState: ConnectionState, deviceName: String?, error: NapperError?) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -174,7 +182,7 @@ private fun ConnectionStatus(connectionState: ConnectionState, deviceName: Strin
                 Text(
                     text = "Connected to ${deviceName ?: "device"}",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = StatusGreen,
                 )
             }
             ConnectionState.Reconnecting -> {
@@ -186,8 +194,13 @@ private fun ConnectionStatus(connectionState: ConnectionState, deviceName: Strin
                 )
             }
             ConnectionState.Error -> {
+                val message = when (val e = error) {
+                    is NapperError.ConnectionFailed -> e.reason
+                    is NapperError.PermissionDenied -> "Permission denied: ${e.permission}"
+                    else -> "Connection failed"
+                }
                 Text(
-                    text = "Connection failed",
+                    text = message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )

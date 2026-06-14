@@ -80,4 +80,6 @@ data class NapperState(
     val settings: Settings = Settings.Default,
     val error: NapperError? = null,
     val discoveredDevices: List<DeviceInfo> = emptyList(),
+    val lastConnectedHost: String? = null,
+    val lastConnectedPort: Int = 5420,
 )
