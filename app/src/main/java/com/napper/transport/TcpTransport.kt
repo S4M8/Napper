@@ -58,7 +58,8 @@ class TcpTransport @Inject constructor() : Transport {
             logD("connecting to $host:$port (5s timeout)...")
             sock.connect(InetSocketAddress(host, port), 5000)
             logD("socket connected")
-            sock.soTimeout = 30000
+            sock.keepAlive = true
+            sock.soTimeout = 3000
             socket = sock
             writer = OutputStreamWriter(sock.getOutputStream())
             reader = BufferedReader(InputStreamReader(sock.getInputStream()))
@@ -91,6 +92,7 @@ class TcpTransport @Inject constructor() : Transport {
             sendOrThrow(message)
             Result.success(Unit)
         } catch (e: Exception) {
+            logW("send failed: ${e.message}")
             Result.failure(e)
         }
     }
@@ -129,12 +131,13 @@ class TcpTransport @Inject constructor() : Transport {
             val r = reader ?: return@launch
             try {
                 while (isActive) {
-                    val line = r.readLine()
+                    val line = try {
+                        r.readLine()
+                    } catch (_: SocketTimeoutException) {
+                        continue
+                    }
                     if (line == null) break
-                    if (line.contains("pong")) { }
                 }
-            } catch (_: SocketTimeoutException) {
-                logD("read timed out")
             } catch (_: Exception) { }
             if (_connectionState.value == ConnectionState.Connected && gen == generation) {
                 scheduleReconnect(gen)
@@ -165,6 +168,10 @@ class TcpTransport @Inject constructor() : Transport {
 
     private fun logD(msg: String) {
         try { Log.d(TAG, msg) } catch (_: RuntimeException) {}
+    }
+
+    private fun logW(msg: String) {
+        try { Log.w(TAG, msg) } catch (_: RuntimeException) {}
     }
 
     private fun logE(msg: String, e: Exception? = null) {

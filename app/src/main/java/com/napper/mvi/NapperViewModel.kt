@@ -123,29 +123,28 @@ class NapperViewModel @Inject constructor(
     }
 
     private suspend fun handleTransportEvent(event: TransportEvent) {
-        when (event) {
-            is TransportEvent.MouseMove -> transport.send(
-                """{"type":"mouse_move","dx":${event.dx},"dy":${event.dy}}"""
-            )
-            is TransportEvent.MouseClick -> transport.send(
-                """{"type":"mouse_click","button":"${event.button}","action":"${event.action}"}"""
-            )
-            is TransportEvent.MouseScroll -> transport.send(
-                """{"type":"mouse_scroll","delta":${event.delta},"horizontal":${event.horizontal}}"""
-            )
-            is TransportEvent.KeyPress -> transport.send(
-                """{"type":"key_press","key":"${event.key}","modifiers":[${event.modifiers.joinToString(",") { "\"$it\"" }}]}"""
-            )
-            is TransportEvent.KeyHold -> transport.send(
-                """{"type":"key_hold","key":"${event.key}","modifiers":[${event.modifiers.joinToString(",") { "\"$it\"" }}]}"""
-            )
-            is TransportEvent.KeyRelease -> transport.send(
-                """{"type":"key_release","key":"${event.key}"}"""
-            )
-            is TransportEvent.MediaAction -> transport.send(
-                """{"type":"media","action":"${event.action}"}"""
-            )
-            is TransportEvent.Command -> handleCommand(event)
+        logD("handleTransportEvent: $event")
+        if (event is TransportEvent.Command) {
+            handleCommand(event)
+            return
+        }
+        val result = withContext(Dispatchers.IO) {
+            val json = when (event) {
+                is TransportEvent.MouseMove -> """{"type":"mouse_move","dx":${event.dx},"dy":${event.dy}}"""
+                is TransportEvent.MouseClick -> """{"type":"mouse_click","button":"${event.button}","action":"${event.action}"}"""
+                is TransportEvent.MouseScroll -> """{"type":"mouse_scroll","delta":${event.delta},"horizontal":${event.horizontal}}"""
+                is TransportEvent.KeyPress -> """{"type":"key_press","key":"${event.key}","modifiers":[${event.modifiers.joinToString(",") { "\"$it\"" }}]}"""
+                is TransportEvent.KeyHold -> """{"type":"key_hold","key":"${event.key}","modifiers":[${event.modifiers.joinToString(",") { "\"$it\"" }}]}"""
+                is TransportEvent.KeyRelease -> """{"type":"key_release","key":"${event.key}"}"""
+                is TransportEvent.MediaAction -> """{"type":"media","action":"${event.action}"}"""
+                else -> return@withContext Result.success(Unit)
+            }
+            logD("sending $json")
+            transport.send(json)
+        }
+        if (result.isFailure) {
+            logW("send failed: ${result.exceptionOrNull()?.message}, disconnecting")
+            transport.disconnect()
         }
     }
 
