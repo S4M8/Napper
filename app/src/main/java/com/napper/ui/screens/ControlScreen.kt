@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.napper.mvi.ConnectionState
 import com.napper.mvi.DPadMode
+import com.napper.mvi.Gesture
 import com.napper.mvi.NapperIntent
 import com.napper.mvi.NapperState
 import com.napper.mvi.NapperViewModel
@@ -100,7 +101,7 @@ private fun PortraitLayout(
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = Arrangement.SpaceEvenly,
             ) {
                 DPadControls(
                     currentMode = state.activeMode,
@@ -113,10 +114,33 @@ private fun PortraitLayout(
                     onLongOkPress = {
                         viewModel.dispatch(NapperIntent.Mode.CycleMode)
                     },
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
                     showModeBadge = false,
                     compact = true,
-                    buttonSize = 84.dp,
+                    buttonSize = 80.dp,
+                )
+
+                TouchpadArea(
+                    onMouseMove = { dx, dy ->
+                        viewModel.dispatch(NapperIntent.Input.JoystickMove(dx, dy))
+                    },
+                    onLeftClick = {
+                        viewModel.dispatch(NapperIntent.Input.JoystickTap(TapKind.Single))
+                    },
+                    onRightClick = {
+                        viewModel.dispatch(NapperIntent.Input.GestureDetected(Gesture.TwoFingerTap))
+                    },
+                    onScroll = { delta, horizontal ->
+                        val gesture = if (horizontal) {
+                            Gesture.TwoFingerHorizontalSwipe(delta)
+                        } else {
+                            Gesture.TwoFingerVerticalSwipe(delta)
+                        }
+                        viewModel.dispatch(NapperIntent.Input.GestureDetected(gesture))
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
 
@@ -158,7 +182,7 @@ private fun LandscapeLayout(
                 ) {
                     Box(
                         modifier = Modifier
-                            .weight(0.62f)
+                            .weight(0.55f)
                             .fillMaxHeight(),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -179,14 +203,29 @@ private fun LandscapeLayout(
 
                     Box(
                         modifier = Modifier
-                            .weight(0.10f)
-                            .fillMaxHeight(),
-                        contentAlignment = Alignment.Center,
+                            .weight(0.17f)
+                            .fillMaxHeight()
+                            .padding(vertical = 24.dp),
                     ) {
-                        Text(
-                            text = "●",
-                            color = Color.White.copy(alpha = 0.04f),
-                            fontSize = 6.sp,
+                        TouchpadArea(
+                            onMouseMove = { dx, dy ->
+                                viewModel.dispatch(NapperIntent.Input.JoystickMove(dx, dy))
+                            },
+                            onLeftClick = {
+                                viewModel.dispatch(NapperIntent.Input.JoystickTap(TapKind.Single))
+                            },
+                            onRightClick = {
+                                viewModel.dispatch(NapperIntent.Input.GestureDetected(Gesture.TwoFingerTap))
+                            },
+                            onScroll = { delta, horizontal ->
+                                val gesture = if (horizontal) {
+                                    Gesture.TwoFingerHorizontalSwipe(delta)
+                                } else {
+                                    Gesture.TwoFingerVerticalSwipe(delta)
+                                }
+                                viewModel.dispatch(NapperIntent.Input.GestureDetected(gesture))
+                            },
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
 
