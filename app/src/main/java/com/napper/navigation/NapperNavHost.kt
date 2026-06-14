@@ -9,6 +9,7 @@ import com.napper.mvi.NapperViewModel
 import com.napper.ui.screens.ConnectionScreen
 import com.napper.ui.screens.ControlScreen
 import com.napper.ui.screens.HomeScreen
+import com.napper.ui.screens.SettingsScreen
 
 @Composable
 fun NapperNavHost(
@@ -37,7 +38,18 @@ fun NapperNavHost(
                 viewModel = viewModel,
                 onDisconnected = {
                     navController.popBackStack("connection", false)
-                }
+                },
+                onNavigateToSettings = {
+                    navController.navigate("settings")
+                },
+            )
+        }
+        composable("settings") {
+            SettingsScreen(
+                viewModel = viewModel,
+                onBack = {
+                    navController.popBackStack()
+                },
             )
         }
     }

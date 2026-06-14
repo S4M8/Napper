@@ -57,6 +57,7 @@ import com.napper.ui.theme.StatusRed
 @Composable
 fun ControlScreen(
     onDisconnected: () -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
     viewModel: NapperViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -69,12 +70,14 @@ fun ControlScreen(
             state = state,
             viewModel = viewModel,
             onChangeDevice = onDisconnected,
+            onNavigateToSettings = onNavigateToSettings,
         )
     } else {
         PortraitLayout(
             state = state,
             viewModel = viewModel,
             onChangeDevice = onDisconnected,
+            onNavigateToSettings = onNavigateToSettings,
         )
     }
 }
@@ -84,6 +87,7 @@ private fun PortraitLayout(
     state: NapperState,
     viewModel: NapperViewModel,
     onChangeDevice: () -> Unit,
+    onNavigateToSettings: () -> Unit = {},
 ) {
     Box(
         modifier = Modifier
@@ -147,6 +151,7 @@ private fun PortraitLayout(
             SettingsCog(
                 state = state,
                 viewModel = viewModel,
+                onNavigateToSettings = onNavigateToSettings,
                 modifier = Modifier.align(Alignment.TopEnd),
             )
         } else {
@@ -164,6 +169,7 @@ private fun LandscapeLayout(
     state: NapperState,
     viewModel: NapperViewModel,
     onChangeDevice: () -> Unit,
+    onNavigateToSettings: () -> Unit = {},
 ) {
     Box(
         modifier = Modifier
@@ -258,6 +264,7 @@ private fun LandscapeLayout(
             SettingsCog(
                 state = state,
                 viewModel = viewModel,
+                onNavigateToSettings = onNavigateToSettings,
                 modifier = Modifier.align(Alignment.TopEnd),
             )
         } else {
@@ -274,6 +281,7 @@ private fun LandscapeLayout(
 private fun SettingsCog(
     state: NapperState,
     viewModel: NapperViewModel,
+    onNavigateToSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -291,8 +299,37 @@ private fun SettingsCog(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.widthIn(min = 180.dp),
+            modifier = Modifier.widthIn(min = 200.dp),
         ) {
+            val dev = state.connectedDevice
+            val ipLabel = if (dev != null) "${dev.address}:${dev.port}" else
+                state.lastConnectedHost?.let { "$it:${state.lastConnectedPort}" }
+
+            if (ipLabel != null) {
+                DropdownMenuItem(
+                    text = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(StatusGreen)
+                            )
+                            Text(
+                                text = ipLabel,
+                                color = Color.White.copy(alpha = 0.5f),
+                                fontSize = 12.sp,
+                            )
+                        }
+                    },
+                    onClick = {},
+                    enabled = false,
+                )
+            }
+
             DropdownMenuItem(
                 text = {
                     Row(
@@ -315,6 +352,30 @@ private fun SettingsCog(
                 onClick = {
                     viewModel.dispatch(NapperIntent.Mode.CycleMode)
                     expanded = false
+                },
+            )
+
+            DropdownMenuItem(
+                text = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "Settings",
+                            color = Color.White.copy(alpha = 0.8f),
+                            fontSize = 14.sp,
+                        )
+                        Text(
+                            text = "›",
+                            color = Color.White.copy(alpha = 0.4f),
+                            fontSize = 18.sp,
+                        )
+                    }
+                },
+                onClick = {
+                    expanded = false
+                    onNavigateToSettings()
                 },
             )
 
