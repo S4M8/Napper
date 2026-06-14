@@ -103,9 +103,9 @@ const KEY_STOP: u16 = 166;
 const BUS_USB: u16 = 3;
 
 // uinput ioctl numbers
-const UI_SET_EVBIT: libc::c_ulong = 0x4004556c;
-const UI_SET_KEYBIT: libc::c_ulong = 0x4004556d;
-const UI_SET_RELBIT: libc::c_ulong = 0x4004556e;
+const UI_SET_EVBIT: libc::c_ulong = 0x40045564;
+const UI_SET_KEYBIT: libc::c_ulong = 0x40045565;
+const UI_SET_RELBIT: libc::c_ulong = 0x40045566;
 const UI_DEV_CREATE: libc::c_ulong = 0x00005501;
 const UI_DEV_DESTROY: libc::c_ulong = 0x00005502;
 
