@@ -5,14 +5,60 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
+    <!-- Remote body -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,30 C49.6,30 46,33.6 46,38 L46,43 C46,47.4 49.6,51 54,51 C58.4,51 62,47.4 62,43 L62,38 C62,33.6 58.4,30 54,30Z"
-        android:strokeWidth="0" />
+        android:pathData="M38,12 L70,12 C74.4,12 78,15.6 78,20 L78,92 C78,96.4 74.4,100 70,100 L38,100 C33.6,100 30,96.4 30,92 L30,20 C30,15.6 33.6,12 38,12Z" />
 
+    <!-- IR emitter / top indicator -->
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M50,18 L58,18 C59.1,18 60,18.9 60,20 L60,22 C60,23.1 59.1,24 58,24 L50,24 C48.9,24 48,23.1 48,22 L48,20 C48,18.9 48.9,18 50,18Z" />
+
+    <!-- D-pad circle background -->
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M54,54 m-16,0 a16,16 0,1 1,32 0 a16,16 0,1 1,-32 0" />
+
+    <!-- D-pad up arrow -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,55 C42.4,55 33,64.4 33,76 L75,76 C75,64.4 65.6,55 54,55Z"
-        android:strokeWidth="0" />
+        android:pathData="M54,42 L50,48 L58,48 Z" />
+
+    <!-- D-pad down arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,66 L50,60 L58,60 Z" />
+
+    <!-- D-pad left arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,54 L48,50 L48,58 Z" />
+
+    <!-- D-pad right arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M66,54 L60,50 L60,58 Z" />
+
+    <!-- D-pad center OK dot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,54 m-3.5,0 a3.5,3.5 0,1 1,7 0 a3.5,3.5 0,1 1,-7 0" />
+
+    <!-- Small buttons below D-pad -->
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M43,76 m-3,0 a3,3 0,1 1,6 0 a3,3 0,1 1,-6 0" />
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M54,76 m-3,0 a3,3 0,1 1,6 0 a3,3 0,1 1,-6 0" />
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M65,76 m-3,0 a3,3 0,1 1,6 0 a3,3 0,1 1,-6 0" />
+
+    <!-- Bottom button (larger) -->
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M54,88 m-5,0 a5,5 0,1 1,10 0 a5,5 0,1 1,-10 0" />
 
 </vector>
