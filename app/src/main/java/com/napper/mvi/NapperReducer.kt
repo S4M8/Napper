@@ -27,6 +27,9 @@ fun napperReducer(state: NapperState, intent: NapperIntent): ReducerResult {
         is NapperIntent.Settings.UpdateSettings -> reduceUpdateSettings(state, intent)
         is NapperIntent.Settings.SetCalibration -> reduceSetCalibration(state, intent)
 
+        is NapperIntent.BleDeviceFound -> reduceBleDeviceFound(state, intent)
+        is NapperIntent.BleScanFinished -> reduceBleScanFinished(state)
+        is NapperIntent.BleScanFailed -> reduceBleScanFailed(state)
         is NapperIntent.ClearError -> state.copy(error = null) to emptyList()
     }
 }
@@ -49,7 +52,8 @@ private fun reduceConnect(state: NapperState, intent: NapperIntent.Connection.Co
 }
 
 private fun reduceDisconnect(state: NapperState, intent: NapperIntent.Connection.Disconnect): ReducerResult {
-    if (state.connectionState != ConnectionState.Connected) {
+    if (state.connectionState != ConnectionState.Connected &&
+        state.connectionState != ConnectionState.Scanning) {
         return state to emptyList()
     }
     val newState = state.copy(
@@ -110,11 +114,7 @@ private fun reduceJoystickMove(state: NapperState, intent: NapperIntent.Input.Jo
         return state to emptyList()
     }
     val effects = mutableListOf<NapperEffect>()
-    if (state.touchState == TouchState.ClickLock) {
-        effects.add(NapperEffect.SendTransport(TransportEvent.MouseMove(intent.dx.toInt(), intent.dy.toInt())))
-    } else {
-        effects.add(NapperEffect.SendTransport(TransportEvent.MouseMove(intent.dx.toInt(), intent.dy.toInt())))
-    }
+    effects.add(NapperEffect.SendTransport(TransportEvent.MouseMove(intent.dx, intent.dy)))
     return state.copy(touchState = TouchState.JoystickActive) to effects
 }
 
@@ -224,6 +224,26 @@ private fun reduceKeyInput(state: NapperState, intent: NapperIntent.Input.KeyInp
     return state to listOf(
         NapperEffect.SendTransport(TransportEvent.KeyPress(intent.key, intent.modifiers))
     )
+}
+
+private fun reduceBleDeviceFound(state: NapperState, intent: NapperIntent.BleDeviceFound): ReducerResult {
+    val found = intent.device
+    if (state.discoveredDevices.any { it.address == found.address }) {
+        return state to emptyList()
+    }
+    return state.copy(discoveredDevices = state.discoveredDevices + found) to emptyList()
+}
+
+private fun reduceBleScanFinished(state: NapperState): ReducerResult {
+    return state.copy(connectionState = ConnectionState.Idle) to
+        listOf(NapperEffect.StopBleScan)
+}
+
+private fun reduceBleScanFailed(state: NapperState): ReducerResult {
+    return state.copy(
+        connectionState = ConnectionState.Idle,
+        error = NapperError.ConnectionFailed("Bluetooth scan failed"),
+    ) to listOf(NapperEffect.StopBleScan)
 }
 
 private fun reduceCycleMode(state: NapperState): ReducerResult {

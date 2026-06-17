@@ -1,18 +1,25 @@
 package com.napper.di
 
+import android.content.Context
+import com.napper.transport.BleHidTransport
 import com.napper.transport.TcpTransport
-import com.napper.transport.Transport
-import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class TransportModule {
+object TransportModule {
 
-    @Binds
+    @Provides
     @Singleton
-    abstract fun bindTransport(impl: TcpTransport): Transport
+    fun provideTcpTransport(): TcpTransport = TcpTransport()
+
+    @Provides
+    @Singleton
+    fun provideBleHidTransport(@ApplicationContext context: Context): BleHidTransport =
+        BleHidTransport(context)
 }

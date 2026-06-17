@@ -14,7 +14,7 @@ sealed interface NapperEffect {
 }
 
 sealed interface TransportEvent {
-    data class MouseMove(val dx: Int, val dy: Int) : TransportEvent
+    data class MouseMove(val dx: Float, val dy: Float) : TransportEvent
     data class MouseClick(val button: String, val action: String) : TransportEvent
     data class MouseScroll(val delta: Int, val horizontal: Boolean = false) : TransportEvent
     data class KeyPress(val key: String, val modifiers: List<String> = emptyList()) : TransportEvent

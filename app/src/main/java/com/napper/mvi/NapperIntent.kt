@@ -32,6 +32,10 @@ sealed interface NapperIntent {
     }
 
     data object ClearError : NapperIntent
+
+    data class BleDeviceFound(val device: DeviceInfo) : NapperIntent
+    data object BleScanFinished : NapperIntent
+    data object BleScanFailed : NapperIntent
 }
 
 enum class TapKind { Single, Double, Long }
